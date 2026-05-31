@@ -1,0 +1,1824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NEXUS-9 // CYBORG OS v3.2.1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --c: #00f5ff;
+  --r: #ff003c;
+  --g: #00ff88;
+  --y: #ffcc00;
+  --bg: #020509;
+  --bg2: #060d16;
+  --bg3: #0a1525;
+  --border: rgba(0,245,255,0.18);
+  --glow: 0 0 18px rgba(0,245,255,0.35);
+  --glow-r: 0 0 18px rgba(255,0,60,0.4);
+  --glow-g: 0 0 18px rgba(0,255,136,0.35);
+  --font-display: 'Orbitron', monospace;
+  --font-mono: 'Share Tech Mono', monospace;
+  --font-body: 'Rajdhani', sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{
+  background:var(--bg);
+  color:#b8d4e8;
+  font-family:var(--font-body);
+  font-size:14px;
+  display:flex;
+  flex-direction:column;
+  cursor:crosshair;
+  user-select:none;
+}
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.06) 3px,rgba(0,0,0,0.06) 4px);
+  pointer-events:none;z-index:9999;
+}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--c)}
+::selection{background:var(--c);color:var(--bg)}
+
+/* ── TOPBAR ── */
+#topbar{
+  height:44px;min-height:44px;
+  background:rgba(2,5,9,0.95);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;
+  padding:0 1rem;gap:1rem;
+  backdrop-filter:blur(8px);
+  z-index:100;flex-shrink:0;
+}
+.tb-logo{
+  font-family:var(--font-display);font-size:0.85rem;font-weight:900;
+  color:var(--c);letter-spacing:0.1em;
+  display:flex;align-items:center;gap:0.5rem;
+}
+.tb-logo .dot{color:var(--r);animation:blink 1.2s step-end infinite}
+.tb-status{
+  display:flex;align-items:center;gap:0.5rem;
+  font-family:var(--font-mono);font-size:0.65rem;
+  color:rgba(184,212,232,0.5);
+  border-left:1px solid var(--border);padding-left:1rem;
+}
+.status-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;animation:pulse 2s ease-in-out infinite}
+.status-dot.green{background:var(--g);box-shadow:0 0 6px var(--g)}
+.status-dot.yellow{background:var(--y);box-shadow:0 0 6px var(--y)}
+.status-dot.red{background:var(--r);box-shadow:0 0 6px var(--r)}
+.tb-time{
+  margin-left:auto;
+  font-family:var(--font-mono);font-size:0.75rem;color:var(--c);
+  letter-spacing:0.1em;
+}
+.tb-vitals{
+  display:flex;gap:1.5rem;
+  font-family:var(--font-mono);font-size:0.65rem;
+  color:rgba(184,212,232,0.5);
+  border-left:1px solid var(--border);padding-left:1rem;
+}
+.vital-item{display:flex;align-items:center;gap:0.4rem}
+.vital-val{color:var(--c);font-size:0.72rem}
+.vital-val.warn{color:var(--y)}
+.vital-val.crit{color:var(--r)}
+
+/* ── MAIN LAYOUT ── */
+#app{display:flex;flex:1;overflow:hidden}
+
+/* ── SIDEBAR ── */
+#sidebar{
+  width:200px;min-width:200px;
+  background:var(--bg2);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+.sidebar-section{
+  padding:0.75rem 0.75rem 0.25rem;
+  font-family:var(--font-mono);font-size:0.58rem;
+  letter-spacing:0.2em;color:rgba(184,212,232,0.3);
+  text-transform:uppercase;
+}
+.nav-item{
+  display:flex;align-items:center;gap:0.75rem;
+  padding:0.6rem 1rem;
+  cursor:pointer;
+  font-family:var(--font-mono);font-size:0.72rem;
+  letter-spacing:0.05em;
+  color:rgba(184,212,232,0.55);
+  border-left:2px solid transparent;
+  transition:all 0.2s;position:relative;
+  text-transform:uppercase;
+}
+.nav-item:hover{background:rgba(0,245,255,0.05);color:rgba(184,212,232,0.85)}
+.nav-item.active{
+  color:var(--c);
+  background:rgba(0,245,255,0.08);
+  border-left-color:var(--c);
+}
+.nav-icon{font-size:0.9rem;width:16px;text-align:center;flex-shrink:0}
+.nav-badge{
+  margin-left:auto;
+  background:var(--r);color:var(--bg);
+  font-size:0.55rem;font-family:var(--font-display);font-weight:700;
+  padding:1px 5px;min-width:16px;text-align:center;
+  clip-path:polygon(3px 0%,100% 0%,calc(100% - 3px) 100%,0% 100%);
+}
+.nav-badge.cyan{background:var(--c)}
+.sidebar-footer{
+  margin-top:auto;
+  border-top:1px solid var(--border);
+  padding:0.75rem;
+}
+.unit-card{
+  background:var(--bg3);
+  border:1px solid var(--border);
+  padding:0.75rem;
+}
+.unit-label{
+  font-family:var(--font-mono);font-size:0.58rem;
+  letter-spacing:0.15em;color:rgba(184,212,232,0.3);
+  text-transform:uppercase;margin-bottom:0.3rem;
+}
+.unit-id{
+  font-family:var(--font-display);font-size:0.75rem;
+  font-weight:700;color:var(--c);letter-spacing:0.08em;
+}
+.unit-name{
+  font-family:var(--font-body);font-size:0.8rem;
+  color:rgba(184,212,232,0.7);margin-top:0.2rem;
+}
+
+/* ── CONTENT ── */
+#content{
+  flex:1;overflow-y:auto;overflow-x:hidden;
+  background:var(--bg);
+}
+.page{display:none;padding:1.5rem;animation:fadeIn 0.3s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes pulse{0%,100%{opacity:0.6}50%{opacity:1}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+/* ── PAGE HEADER ── */
+.page-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:1.5rem;padding-bottom:1rem;
+  border-bottom:1px solid var(--border);
+}
+.page-title{
+  font-family:var(--font-display);font-size:1.1rem;font-weight:900;
+  color:#fff;letter-spacing:0.06em;
+}
+.page-title span{color:var(--c)}
+.page-subtitle{
+  font-family:var(--font-mono);font-size:0.65rem;
+  color:rgba(184,212,232,0.4);letter-spacing:0.1em;
+  margin-top:0.25rem;
+}
+.page-actions{display:flex;gap:0.75rem}
+
+/* ── BUTTONS ── */
+.btn{
+  font-family:var(--font-display);font-size:0.6rem;font-weight:700;
+  letter-spacing:0.1em;text-transform:uppercase;
+  padding:0.5rem 1.2rem;cursor:pointer;border:none;
+  transition:all 0.2s;
+  clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);
+}
+.btn-cyan{background:var(--c);color:var(--bg)}
+.btn-cyan:hover{box-shadow:var(--glow);background:#fff}
+.btn-red{background:var(--r);color:#fff}
+.btn-red:hover{box-shadow:var(--glow-r)}
+.btn-ghost{
+  background:transparent;color:var(--c);
+  border:1px solid rgba(0,245,255,0.3);
+  clip-path:none;padding:0.45rem 1rem;
+}
+.btn-ghost:hover{background:rgba(0,245,255,0.08);box-shadow:var(--glow)}
+.btn-green{background:var(--g);color:var(--bg)}
+.btn-green:hover{box-shadow:var(--glow-g)}
+
+/* ── GRID LAYOUTS ── */
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-bottom:1.5rem}
+.grid-2-1{display:grid;grid-template-columns:2fr 1fr;gap:1rem;margin-bottom:1.5rem}
+.grid-1-2{display:grid;grid-template-columns:1fr 2fr;gap:1rem;margin-bottom:1.5rem}
+
+/* ── STAT CARD ── */
+.stat-card{
+  background:var(--bg2);border:1px solid var(--border);
+  padding:1rem;position:relative;overflow:hidden;
+  transition:border-color 0.2s;
+}
+.stat-card:hover{border-color:rgba(0,245,255,0.4)}
+.stat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(to right,transparent,var(--c),transparent);
+  opacity:0;transition:opacity 0.3s;
+}
+.stat-card:hover::before{opacity:1}
+.stat-label{
+  font-family:var(--font-mono);font-size:0.6rem;
+  letter-spacing:0.15em;text-transform:uppercase;
+  color:rgba(184,212,232,0.4);margin-bottom:0.4rem;
+}
+.stat-val{
+  font-family:var(--font-display);font-size:1.6rem;font-weight:900;
+  color:#fff;line-height:1;
+}
+.stat-val .unit{font-size:0.9rem;color:var(--c);margin-left:2px}
+.stat-change{
+  font-family:var(--font-mono);font-size:0.62rem;
+  margin-top:0.4rem;display:flex;align-items:center;gap:0.3rem;
+}
+.stat-change.up{color:var(--g)}
+.stat-change.down{color:var(--r)}
+.stat-change.warn{color:var(--y)}
+.stat-icon{
+  position:absolute;right:1rem;top:50%;transform:translateY(-50%);
+  font-size:1.6rem;opacity:0.12;
+}
+
+/* ── PANEL ── */
+.panel{
+  background:var(--bg2);border:1px solid var(--border);
+  margin-bottom:1.5rem;
+}
+.panel-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0.75rem 1rem;
+  border-bottom:1px solid var(--border);
+  background:rgba(0,0,0,0.2);
+}
+.panel-title{
+  font-family:var(--font-mono);font-size:0.68rem;
+  letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--c);display:flex;align-items:center;gap:0.5rem;
+}
+.panel-body{padding:1rem}
+
+/* ── METER ── */
+.meter-row{
+  display:flex;align-items:center;gap:0.75rem;
+  margin-bottom:0.75rem;
+}
+.meter-label{
+  font-family:var(--font-mono);font-size:0.62rem;
+  letter-spacing:0.08em;color:rgba(184,212,232,0.6);
+  width:140px;flex-shrink:0;
+}
+.meter-bar{
+  flex:1;height:6px;background:rgba(255,255,255,0.06);
+  position:relative;overflow:hidden;
+}
+.meter-fill{
+  height:100%;
+  background:linear-gradient(to right,var(--c),rgba(0,245,255,0.5));
+  transition:width 1s ease;position:relative;
+}
+.meter-fill::after{
+  content:'';position:absolute;right:0;top:0;bottom:0;
+  width:4px;background:#fff;opacity:0.8;
+  box-shadow:0 0 6px var(--c);
+}
+.meter-fill.red{background:linear-gradient(to right,var(--r),rgba(255,0,60,0.5))}
+.meter-fill.red::after{box-shadow:0 0 6px var(--r)}
+.meter-fill.green{background:linear-gradient(to right,var(--g),rgba(0,255,136,0.5))}
+.meter-fill.green::after{box-shadow:0 0 6px var(--g)}
+.meter-fill.yellow{background:linear-gradient(to right,var(--y),rgba(255,204,0,0.5))}
+.meter-fill.yellow::after{box-shadow:0 0 6px var(--y)}
+.meter-val{
+  font-family:var(--font-mono);font-size:0.65rem;
+  color:var(--c);width:38px;text-align:right;flex-shrink:0;
+}
+
+/* ── CANVAS CHART ── */
+.chart-wrap{position:relative;height:140px;width:100%}
+canvas{display:block;width:100%!important}
+
+/* ── LOG TERMINAL ── */
+.terminal{
+  background:#000;
+  border:1px solid rgba(0,245,255,0.15);
+  padding:0.75rem;
+  height:220px;overflow-y:auto;
+  font-family:var(--font-mono);font-size:0.65rem;
+  line-height:1.8;
+}
+.log-line{display:flex;gap:0.75rem}
+.log-time{color:rgba(184,212,232,0.3);flex-shrink:0}
+.log-tag{
+  flex-shrink:0;padding:0 5px;font-size:0.58rem;
+  clip-path:polygon(3px 0%,100% 0%,calc(100% - 3px) 100%,0% 100%);
+}
+.tag-ok{background:rgba(0,255,136,0.2);color:var(--g)}
+.tag-warn{background:rgba(255,204,0,0.2);color:var(--y)}
+.tag-err{background:rgba(255,0,60,0.2);color:var(--r)}
+.tag-info{background:rgba(0,245,255,0.15);color:var(--c)}
+.log-msg{color:rgba(184,212,232,0.75)}
+
+/* ── TABLE ── */
+.data-table{width:100%;border-collapse:collapse;font-size:0.8rem}
+.data-table th{
+  font-family:var(--font-mono);font-size:0.58rem;letter-spacing:0.15em;
+  text-transform:uppercase;color:rgba(184,212,232,0.35);
+  padding:0.5rem 0.75rem;text-align:left;
+  border-bottom:1px solid var(--border);font-weight:400;
+}
+.data-table td{
+  padding:0.6rem 0.75rem;
+  border-bottom:1px solid rgba(0,245,255,0.05);
+  color:rgba(184,212,232,0.75);
+  font-family:var(--font-body);
+}
+.data-table tr:hover td{background:rgba(0,245,255,0.04)}
+.mono{font-family:var(--font-mono);font-size:0.72rem}
+.pill{
+  display:inline-block;padding:2px 8px;font-size:0.6rem;
+  font-family:var(--font-mono);letter-spacing:0.08em;
+  clip-path:polygon(3px 0%,100% 0%,calc(100% - 3px) 100%,0% 100%);
+}
+.pill-green{background:rgba(0,255,136,0.15);color:var(--g)}
+.pill-cyan{background:rgba(0,245,255,0.12);color:var(--c)}
+.pill-red{background:rgba(255,0,60,0.15);color:var(--r)}
+.pill-yellow{background:rgba(255,204,0,0.12);color:var(--y)}
+.pill-gray{background:rgba(255,255,255,0.06);color:rgba(184,212,232,0.5)}
+
+/* ── TOGGLE SWITCH ── */
+.toggle-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0.65rem 0;border-bottom:1px solid rgba(0,245,255,0.06);
+}
+.toggle-info{flex:1}
+.toggle-name{
+  font-family:var(--font-body);font-size:0.85rem;font-weight:600;
+  color:rgba(184,212,232,0.85);
+}
+.toggle-desc{
+  font-family:var(--font-mono);font-size:0.6rem;
+  color:rgba(184,212,232,0.35);letter-spacing:0.05em;margin-top:2px;
+}
+.toggle{
+  position:relative;width:40px;height:20px;flex-shrink:0;
+  cursor:pointer;
+}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-track{
+  position:absolute;inset:0;
+  background:rgba(255,255,255,0.08);
+  border:1px solid rgba(255,255,255,0.12);
+  transition:all 0.3s;
+}
+.toggle-thumb{
+  position:absolute;top:3px;left:3px;
+  width:12px;height:12px;
+  background:rgba(184,212,232,0.4);
+  transition:all 0.3s;
+}
+.toggle input:checked ~ .toggle-track{
+  background:rgba(0,245,255,0.15);
+  border-color:var(--c);
+  box-shadow:0 0 8px rgba(0,245,255,0.3);
+}
+.toggle input:checked ~ .toggle-thumb{
+  left:23px;background:var(--c);
+  box-shadow:0 0 6px var(--c);
+}
+
+/* ── SLIDER ── */
+.slider-row{
+  display:flex;align-items:center;gap:0.75rem;
+  padding:0.5rem 0;
+}
+.slider-label{
+  font-family:var(--font-mono);font-size:0.62rem;
+  color:rgba(184,212,232,0.5);width:160px;
+}
+.slider{
+  flex:1;height:4px;
+  -webkit-appearance:none;appearance:none;
+  background:rgba(255,255,255,0.08);outline:none;cursor:pointer;
+}
+.slider::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:14px;height:14px;
+  background:var(--c);
+  clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);
+  cursor:pointer;
+  box-shadow:0 0 6px var(--c);
+}
+.slider-val{
+  font-family:var(--font-mono);font-size:0.65rem;
+  color:var(--c);width:40px;text-align:right;
+}
+
+/* ── ALERT CARD ── */
+.alert{
+  display:flex;align-items:flex-start;gap:0.75rem;
+  padding:0.75rem;margin-bottom:0.75rem;
+  border-left:2px solid;
+  background:rgba(0,0,0,0.2);
+}
+.alert.info{border-color:var(--c);background:rgba(0,245,255,0.04)}
+.alert.warn{border-color:var(--y);background:rgba(255,204,0,0.04)}
+.alert.err{border-color:var(--r);background:rgba(255,0,60,0.04)}
+.alert.ok{border-color:var(--g);background:rgba(0,255,136,0.04)}
+.alert-icon{font-size:1rem;flex-shrink:0;line-height:1.2}
+.alert-text h4{
+  font-family:var(--font-mono);font-size:0.68rem;
+  letter-spacing:0.08em;text-transform:uppercase;
+  margin-bottom:0.2rem;
+}
+.alert.info .alert-text h4{color:var(--c)}
+.alert.warn .alert-text h4{color:var(--y)}
+.alert.err .alert-text h4{color:var(--r)}
+.alert.ok .alert-text h4{color:var(--g)}
+.alert-text p{
+  font-family:var(--font-body);font-size:0.78rem;
+  color:rgba(184,212,232,0.6);line-height:1.5;
+}
+
+/* ── CIRCULAR GAUGE ── */
+.gauge-wrap{text-align:center}
+.gauge-svg{width:100px;height:100px}
+.gauge-label-wrap{margin-top:0.5rem}
+.gauge-title{
+  font-family:var(--font-mono);font-size:0.6rem;
+  letter-spacing:0.12em;text-transform:uppercase;
+  color:rgba(184,212,232,0.4);
+}
+.gauge-val{
+  font-family:var(--font-display);font-size:1.1rem;font-weight:700;
+  color:#fff;
+}
+
+/* ── COMMAND INPUT ── */
+.cmd-area{
+  background:#000;border:1px solid var(--border);
+  padding:0.75rem;
+  display:flex;align-items:center;gap:0.75rem;
+}
+.cmd-prompt{
+  font-family:var(--font-mono);font-size:0.75rem;
+  color:var(--c);flex-shrink:0;
+}
+.cmd-input{
+  flex:1;background:transparent;border:none;outline:none;
+  font-family:var(--font-mono);font-size:0.75rem;
+  color:#fff;letter-spacing:0.05em;
+  caret-color:var(--c);cursor:text;
+}
+.cmd-input::placeholder{color:rgba(184,212,232,0.2)}
+
+/* ── AUGMENT MODULE CARD ── */
+.module-card{
+  background:var(--bg3);border:1px solid var(--border);
+  padding:1rem;transition:all 0.3s;cursor:pointer;
+  position:relative;overflow:hidden;
+}
+.module-card:hover{border-color:rgba(0,245,255,0.4);background:rgba(10,21,37,0.9)}
+.module-card.active-mod{border-color:var(--c);box-shadow:inset 0 0 20px rgba(0,245,255,0.06)}
+.module-card.offline{opacity:0.5}
+.mod-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:0.75rem}
+.mod-icon{font-size:1.4rem;line-height:1}
+.mod-status-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.mod-name{
+  font-family:var(--font-display);font-size:0.78rem;font-weight:700;
+  color:#fff;letter-spacing:0.06em;margin-bottom:0.2rem;
+}
+.mod-code{font-family:var(--font-mono);font-size:0.6rem;color:rgba(184,212,232,0.35);letter-spacing:0.05em}
+.mod-meter{height:3px;background:rgba(255,255,255,0.06);margin:0.75rem 0 0.4rem}
+.mod-meter-fill{height:100%;background:var(--c);transition:width 0.8s}
+.mod-stats{
+  display:flex;justify-content:space-between;
+  font-family:var(--font-mono);font-size:0.58rem;
+  color:rgba(184,212,232,0.35);
+}
+
+/* ── NETWORK NODES ── */
+.network-canvas{width:100%;height:220px;background:#000;display:block}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1100px){
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+  .grid-3{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:800px){
+  #sidebar{display:none}
+  .grid-4,.grid-3,.grid-2,.grid-2-1,.grid-1-2{grid-template-columns:1fr}
+}
+
+/* ── BOOT SCREEN ── */
+#boot{
+  position:fixed;inset:0;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  z-index:10000;
+}
+.boot-logo{
+  font-family:var(--font-display);font-size:3rem;font-weight:900;
+  color:var(--c);letter-spacing:0.12em;margin-bottom:0.5rem;
+  text-shadow:0 0 40px rgba(0,245,255,0.5);
+}
+.boot-logo span{color:var(--r)}
+.boot-sub{
+  font-family:var(--font-mono);font-size:0.65rem;
+  letter-spacing:0.3em;color:rgba(0,245,255,0.5);
+  text-transform:uppercase;margin-bottom:3rem;
+}
+.boot-bar-wrap{width:300px;height:2px;background:rgba(0,245,255,0.1);margin-bottom:1rem;overflow:hidden}
+.boot-bar{height:100%;background:linear-gradient(to right,var(--r),var(--c));width:0;transition:width 0.1s}
+.boot-msg{
+  font-family:var(--font-mono);font-size:0.65rem;
+  letter-spacing:0.15em;color:rgba(0,245,255,0.45);
+  text-transform:uppercase;min-height:1.2em;
+}
+.boot-grid{
+  position:absolute;inset:0;
+  background-image:linear-gradient(rgba(0,245,255,0.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,245,255,0.03) 1px,transparent 1px);
+  background-size:50px 50px;pointer-events:none;
+}
+</style>
+</head>
+<body>
+
+<!-- BOOT SCREEN -->
+<div id="boot">
+  <div class="boot-grid"></div>
+  <div class="boot-logo">NEX<span>US</span>-9</div>
+  <div class="boot-sub">Cybernetic OS v3.2.1 // Neural Interface Active</div>
+  <div class="boot-bar-wrap"><div class="boot-bar" id="bootBar"></div></div>
+  <div class="boot-msg" id="bootMsg">Initializing...</div>
+</div>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <div class="tb-logo">NEX<span style="color:var(--r)">US</span>-9 <span class="dot">■</span></div>
+  <div class="tb-status">
+    <div class="status-dot green"></div> NEURAL LINK: STABLE
+  </div>
+  <div class="tb-status">
+    <div class="status-dot yellow"></div> CORTEX TEMP: 38.2°C
+  </div>
+  <div class="tb-status">
+    <div class="status-dot green"></div> BIO-MESH: SYNC
+  </div>
+  <div class="tb-vitals" id="liveVitals">
+    <div class="vital-item">CPU <span class="vital-val" id="tvCPU">--</span></div>
+    <div class="vital-item">MEM <span class="vital-val" id="tvMEM">--</span></div>
+    <div class="vital-item">TEMP <span class="vital-val warn" id="tvTEMP">--</span></div>
+    <div class="vital-item">PWR <span class="vital-val" id="tvPWR">--</span></div>
+  </div>
+  <div class="tb-time" id="clock">00:00:00</div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="sidebar-section">// Navigation</div>
+    <div class="nav-item active" onclick="navigate('dashboard',this)">
+      <span class="nav-icon">⬡</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="navigate('neural',this)">
+      <span class="nav-icon">◈</span> Neural Core
+    </div>
+    <div class="nav-item" onclick="navigate('augment',this)">
+      <span class="nav-icon">⟁</span> Augmentations
+      <span class="nav-badge cyan">12</span>
+    </div>
+    <div class="nav-item" onclick="navigate('vitals',this)">
+      <span class="nav-icon">♡</span> Bio-Vitals
+    </div>
+    <div class="nav-item" onclick="navigate('network',this)">
+      <span class="nav-icon">◎</span> Network
+      <span class="nav-badge">2</span>
+    </div>
+    <div class="nav-item" onclick="navigate('memory',this)">
+      <span class="nav-icon">⬙</span> Memory Bank
+    </div>
+    <div class="nav-item" onclick="navigate('logs',this)">
+      <span class="nav-icon">≡</span> System Logs
+    </div>
+    <div class="sidebar-section">// Control</div>
+    <div class="nav-item" onclick="navigate('settings',this)">
+      <span class="nav-icon">⚙</span> Settings
+    </div>
+    <div class="nav-item" onclick="navigate('terminal',this)">
+      <span class="nav-icon">›</span> Terminal
+    </div>
+    <div class="sidebar-footer">
+      <div class="unit-card">
+        <div class="unit-label">Active Unit</div>
+        <div class="unit-id" id="sideUnitId">NX9-007742</div>
+        <div class="unit-name">WRAITH CONFIG</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div id="content">
+
+    <!-- ═══ DASHBOARD ═══ -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title">SYSTEM <span>DASHBOARD</span></div>
+          <div class="page-subtitle">&gt; UNIT NX9-007742 // WRAITH-02 CONFIGURATION // UPTIME: <span id="uptime">00:00:00</span></div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost" onclick="runDiagnostic()">RUN DIAGNOSTIC</button>
+          <button class="btn btn-cyan" onclick="alert('Emergency shutdown initiated! (Demo mode)')">EMERGENCY STOP</button>
+        </div>
+      </div>
+
+      <!-- STAT CARDS -->
+      <div class="grid-4">
+        <div class="stat-card">
+          <div class="stat-label">Neural Processing</div>
+          <div class="stat-val"><span id="sCPU">--</span><span class="unit">%</span></div>
+          <div class="stat-change up" id="sCPUc">↑ +2.3% from last cycle</div>
+          <div class="stat-icon">⬡</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Memory Cache</div>
+          <div class="stat-val"><span id="sMEM">--</span><span class="unit">%</span></div>
+          <div class="stat-change" id="sMEMc">— 483 GB / 640 GB</div>
+          <div class="stat-icon">⬙</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Bio-Sync Signal</div>
+          <div class="stat-val"><span id="sSYNC">99</span><span class="unit">%</span></div>
+          <div class="stat-change up">↑ Optimal range</div>
+          <div class="stat-icon">◈</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Power Cell</div>
+          <div class="stat-val"><span id="sPWR">--</span><span class="unit">%</span></div>
+          <div class="stat-change" id="sPWRc">— Kinetic harvest: ON</div>
+          <div class="stat-icon">◎</div>
+        </div>
+      </div>
+
+      <!-- CHARTS + STATUS -->
+      <div class="grid-2-1">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">⬡ NEURAL LOAD — REAL TIME</span>
+            <span style="font-family:var(--font-mono);font-size:0.6rem;color:rgba(184,212,232,0.3)">LIVE ●</span>
+          </div>
+          <div class="panel-body">
+            <div class="chart-wrap"><canvas id="cpuChart"></canvas></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">◎ CORE STATUS</span></div>
+          <div class="panel-body">
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:1rem" id="coreGrid"></div>
+            <div class="meter-row">
+              <span class="meter-label">Cortex Freq</span>
+              <div class="meter-bar"><div class="meter-fill" style="width:81%" id="mFreq"></div></div>
+              <span class="meter-val" id="mFreqV">2.6GHz</span>
+            </div>
+            <div class="meter-row">
+              <span class="meter-label">Bus Bandwidth</span>
+              <div class="meter-bar"><div class="meter-fill" style="width:55%"></div></div>
+              <span class="meter-val">55%</span>
+            </div>
+            <div class="meter-row">
+              <span class="meter-label">Thermal Throttle</span>
+              <div class="meter-bar"><div class="meter-fill yellow" style="width:32%"></div></div>
+              <span class="meter-val" style="color:var(--y)">32%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MEMORY + RECENT ALERTS -->
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">⬙ MEMORY ALLOCATION</span></div>
+          <div class="panel-body">
+            <div class="chart-wrap"><canvas id="memChart"></canvas></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">⚠ RECENT ALERTS</span>
+            <span class="pill pill-red">3 ACTIVE</span>
+          </div>
+          <div class="panel-body">
+            <div class="alert warn">
+              <div class="alert-icon">⚠</div>
+              <div class="alert-text"><h4>Cortex Temp Elevated</h4><p>Left hemisphere at 38.2°C — monitor for continued rise. Thermal regulators at 32%.</p></div>
+            </div>
+            <div class="alert err">
+              <div class="alert-icon">✕</div>
+              <div class="alert-text"><h4>Module NX-AUG-07 Offline</h4><p>Reflex booster right-side array unresponsive. Manual reset required.</p></div>
+            </div>
+            <div class="alert info">
+              <div class="alert-icon">ℹ</div>
+              <div class="alert-text"><h4>Firmware Update Available</h4><p>v3.2.2 available — neural mesh patch and memory defrag included.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ NEURAL CORE ═══ -->
+    <div class="page" id="page-neural">
+      <div class="page-header">
+        <div>
+          <div class="page-title">NEURAL <span>CORE</span></div>
+          <div class="page-subtitle">&gt; CORTEX ANALYSIS // 847,000 NODE MESH // HEMISPHERE SYNC: ACTIVE</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost" onclick="overclock()">OVERCLOCK</button>
+          <button class="btn btn-cyan">SYNC HEMISPHERES</button>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="stat-card">
+          <div class="stat-label">Left Hemisphere</div>
+          <div class="stat-val"><span id="lHemi">72</span><span class="unit">%</span></div>
+          <div class="stat-change up">↑ Logical processing</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Right Hemisphere</div>
+          <div class="stat-val"><span id="rHemi">58</span><span class="unit">%</span></div>
+          <div class="stat-change up">↑ Creative synthesis</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Active Nodes</div>
+          <div class="stat-val">847<span class="unit">K</span></div>
+          <div class="stat-change up">↑ Full deployment</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Sync Latency</div>
+          <div class="stat-val">0.8<span class="unit">ms</span></div>
+          <div class="stat-change up">↑ Below threshold</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">◈ HEMISPHERE LOAD</span></div>
+          <div class="panel-body">
+            <div class="chart-wrap"><canvas id="neuroChart"></canvas></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">⬡ NEURAL BANDS</span></div>
+          <div class="panel-body">
+            <div class="meter-row">
+              <span class="meter-label">Alpha Waves (8–12Hz)</span>
+              <div class="meter-bar"><div class="meter-fill" style="width:78%"></div></div>
+              <span class="meter-val">78%</span>
+            </div>
+            <div class="meter-row">
+              <span class="meter-label">Beta Waves (12–30Hz)</span>
+              <div class="meter-bar"><div class="meter-fill green" style="width:91%"></div></div>
+              <span class="meter-val" style="color:var(--g)">91%</span>
+            </div>
+            <div class="meter-row">
+              <span class="meter-label">Gamma Waves (>30Hz)</span>
+              <div class="meter-bar"><div class="meter-fill yellow" style="width:44%"></div></div>
+              <span class="meter-val" style="color:var(--y)">44%</span>
+            </div>
+            <div class="meter-row">
+              <span class="meter-label">Delta Waves (0.5–4Hz)</span>
+              <div class="meter-bar"><div class="meter-fill" style="width:15%"></div></div>
+              <span class="meter-val">15%</span>
+            </div>
+            <div class="meter-row">
+              <span class="meter-label">Theta Waves (4–8Hz)</span>
+              <div class="meter-bar"><div class="meter-fill" style="width:32%"></div></div>
+              <span class="meter-val">32%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><span class="panel-title">⟁ COGNITIVE FUNCTION MAP</span></div>
+        <div class="panel-body">
+          <div class="grid-4" style="margin-bottom:0">
+            <div>
+              <div class="stat-label" style="margin-bottom:0.5rem">Processing Speed</div>
+              <div class="meter-bar" style="height:8px;margin-bottom:0.3rem"><div class="meter-fill green" style="width:94%"></div></div>
+              <div style="font-family:var(--font-mono);font-size:0.65rem;color:var(--g)">94% — PEAK</div>
+            </div>
+            <div>
+              <div class="stat-label" style="margin-bottom:0.5rem">Recall Accuracy</div>
+              <div class="meter-bar" style="height:8px;margin-bottom:0.3rem"><div class="meter-fill" style="width:99%"></div></div>
+              <div style="font-family:var(--font-mono);font-size:0.65rem;color:var(--c)">99% — PERFECT</div>
+            </div>
+            <div>
+              <div class="stat-label" style="margin-bottom:0.5rem">Pattern Recognition</div>
+              <div class="meter-bar" style="height:8px;margin-bottom:0.3rem"><div class="meter-fill yellow" style="width:67%"></div></div>
+              <div style="font-family:var(--font-mono);font-size:0.65rem;color:var(--y)">67% — NOMINAL</div>
+            </div>
+            <div>
+              <div class="stat-label" style="margin-bottom:0.5rem">Multi-thread Load</div>
+              <div class="meter-bar" style="height:8px;margin-bottom:0.3rem"><div class="meter-fill red" style="width:83%"></div></div>
+              <div style="font-family:var(--font-mono);font-size:0.65rem;color:var(--r)">83% — HIGH</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ AUGMENTATIONS ═══ -->
+    <div class="page" id="page-augment">
+      <div class="page-header">
+        <div>
+          <div class="page-title">AUGMENTATION <span>MODULES</span></div>
+          <div class="page-subtitle">&gt; 12 MODULES INSTALLED // 1 OFFLINE // FIRMWARE v3.2.1</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost">INSTALL MODULE</button>
+          <button class="btn btn-cyan">UPDATE ALL</button>
+        </div>
+      </div>
+
+      <div class="grid-3" id="augGrid"></div>
+
+      <div class="panel">
+        <div class="panel-head"><span class="panel-title">⬡ MODULE PERFORMANCE — 24H</span></div>
+        <div class="panel-body">
+          <div class="chart-wrap"><canvas id="augChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ BIO-VITALS ═══ -->
+    <div class="page" id="page-vitals">
+      <div class="page-header">
+        <div>
+          <div class="page-title">BIO <span>VITALS</span></div>
+          <div class="page-subtitle">&gt; BIOSYNTHETIC MONITORING // REFRESH: 500ms</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost" onclick="toggleVitalSim()">PAUSE MONITOR</button>
+          <button class="btn btn-cyan">EXPORT REPORT</button>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="stat-card">
+          <div class="stat-label">Heart Rate</div>
+          <div class="stat-val"><span id="vHR">72</span><span class="unit">bpm</span></div>
+          <div class="stat-change up">↑ Normal range</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Blood O₂</div>
+          <div class="stat-val"><span id="vO2">98</span><span class="unit">%</span></div>
+          <div class="stat-change up">↑ Optimal</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Core Temp</div>
+          <div class="stat-val"><span id="vTEMP">36.8</span><span class="unit">°C</span></div>
+          <div class="stat-change warn">⚠ Slightly elevated</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Neural Pressure</div>
+          <div class="stat-val"><span id="vNP">118</span><span class="unit">kPa</span></div>
+          <div class="stat-change up">↑ Normal</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">♡ CARDIAC RHYTHM</span></div>
+          <div class="panel-body">
+            <div class="chart-wrap"><canvas id="ecgChart"></canvas></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">◈ SYSTEM VITALS</span></div>
+          <div class="panel-body">
+            <div class="meter-row">
+              <span class="meter-label">Bio-mesh Integrity</span>
+              <div class="meter-bar"><div class="meter-fill green" style="width:98%"></div></div>
+              <span class="meter-val" style="color:var(--g)">98%</span>
+            </div>
+            <div class="meter-row">
+              <span class="meter-label">Nano-repair Active</span>
+              <div class="meter-bar"><div class="meter-fill" id="nanoMeter" style="width:65%"></div></div>
+              <span class="meter-val" id="nanoVal">65%</span>
+            </div>
+            <div class="meter-row">
+              <span class="meter-label">Adrenal Suppression</span>
+              <div class="meter-bar"><div class="meter-fill yellow" style="width:42%"></div></div>
+              <span class="meter-val" style="color:var(--y)">42%</span>
+            </div>
+            <div class="meter-row">
+              <span class="meter-label">Endocrine Balance</span>
+              <div class="meter-bar"><div class="meter-fill green" style="width:87%"></div></div>
+              <span class="meter-val" style="color:var(--g)">87%</span>
+            </div>
+            <div class="meter-row">
+              <span class="meter-label">Cell Replication Rate</span>
+              <div class="meter-bar"><div class="meter-fill" style="width:72%"></div></div>
+              <span class="meter-val">72%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ NETWORK ═══ -->
+    <div class="page" id="page-network">
+      <div class="page-header">
+        <div>
+          <div class="page-title">NETWORK <span>INTERFACE</span></div>
+          <div class="page-subtitle">&gt; ENCRYPTED UPLINK ACTIVE // 2 THREATS DETECTED</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-red" onclick="purgeThreats()">PURGE THREATS</button>
+          <button class="btn btn-cyan">ENCRYPT ALL</button>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="stat-card">
+          <div class="stat-label">Download</div>
+          <div class="stat-val"><span id="netDown">--</span><span class="unit">MB/s</span></div>
+          <div class="stat-change up">↑ Uplink stable</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Upload</div>
+          <div class="stat-val"><span id="netUp">--</span><span class="unit">MB/s</span></div>
+          <div class="stat-change up">↑ Neural sync</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Latency</div>
+          <div class="stat-val"><span id="netLat">--</span><span class="unit">ms</span></div>
+          <div class="stat-change up">↑ Low latency</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Threats</div>
+          <div class="stat-val" style="color:var(--r)">2<span class="unit" style="color:var(--r)"> !!</span></div>
+          <div class="stat-change down">↓ ACTION REQUIRED</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><span class="panel-title">◎ NODE MAP</span></div>
+        <div class="panel-body" style="padding:0">
+          <canvas class="network-canvas" id="networkCanvas"></canvas>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">⚠ ACTIVE CONNECTIONS</span>
+          <span class="pill pill-cyan">14 ACTIVE</span>
+        </div>
+        <div class="panel-body" style="padding:0">
+          <table class="data-table">
+            <thead><tr><th>Node ID</th><th>Type</th><th>IP Address</th><th>Latency</th><th>Encryption</th><th>Status</th></tr></thead>
+            <tbody id="connTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ MEMORY BANK ═══ -->
+    <div class="page" id="page-memory">
+      <div class="page-header">
+        <div>
+          <div class="page-title">MEMORY <span>BANK</span></div>
+          <div class="page-subtitle">&gt; 1.2 PB HOLOGRAPHIC CRYSTAL ARRAY // ACCESS: 0.4ns</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost" onclick="defragMemory()">DEFRAGMENT</button>
+          <button class="btn btn-cyan">ALLOCATE BLOCK</button>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="stat-card">
+          <div class="stat-label">Total Capacity</div>
+          <div class="stat-val">1.2<span class="unit">PB</span></div>
+          <div class="stat-change">— Holographic crystal</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Used</div>
+          <div class="stat-val"><span id="memUsed">483</span><span class="unit">GB</span></div>
+          <div class="stat-change up">↑ 75.5% free</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Read Speed</div>
+          <div class="stat-val">48<span class="unit">GB/s</span></div>
+          <div class="stat-change up">↑ Peak performance</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Fragmentation</div>
+          <div class="stat-val"><span id="memFrag">12</span><span class="unit">%</span></div>
+          <div class="stat-change warn">⚠ Moderate</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">⬙ MEMORY MAP</span></div>
+          <div class="panel-body">
+            <div style="display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin-bottom:1rem" id="memMap"></div>
+            <div style="display:flex;gap:1.5rem;font-family:var(--font-mono);font-size:0.6rem;color:rgba(184,212,232,0.4)">
+              <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:var(--c);opacity:0.7;display:inline-block"></span> Active</span>
+              <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:var(--r);opacity:0.7;display:inline-block"></span> Fragmented</span>
+              <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:rgba(255,255,255,0.06);display:inline-block"></span> Free</span>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">◈ ALLOCATION BREAKDOWN</span></div>
+          <div class="panel-body">
+            <div class="meter-row">
+              <span class="meter-label">Neural Recall Cache</span>
+              <div class="meter-bar"><div class="meter-fill" style="width:62%"></div></div>
+              <span class="meter-val">62%</span>
+            </div>
+            <div class="meter-row">
+              <span class="meter-label">Sensory Buffer</span>
+              <div class="meter-bar"><div class="meter-fill green" style="width:18%"></div></div>
+              <span class="meter-val" style="color:var(--g)">18%</span>
+            </div>
+            <div class="meter-row">
+              <span class="meter-label">Language Processing</span>
+              <div class="meter-bar"><div class="meter-fill yellow" style="width:9%"></div></div>
+              <span class="meter-val" style="color:var(--y)">9%</span>
+            </div>
+            <div class="meter-row">
+              <span class="meter-label">Reflex Archive</span>
+              <div class="meter-bar"><div class="meter-fill" style="width:5%"></div></div>
+              <span class="meter-val">5%</span>
+            </div>
+            <div class="meter-row">
+              <span class="meter-label">System Reserve</span>
+              <div class="meter-bar"><div class="meter-fill red" style="width:6%"></div></div>
+              <span class="meter-val" style="color:var(--r)">6%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ LOGS ═══ -->
+    <div class="page" id="page-logs">
+      <div class="page-header">
+        <div>
+          <div class="page-title">SYSTEM <span>LOGS</span></div>
+          <div class="page-subtitle">&gt; REAL-TIME EVENT STREAM // AUTO-SCROLL: ACTIVE</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost" onclick="clearLogs()">CLEAR</button>
+          <button class="btn btn-cyan" onclick="exportLogs()">EXPORT</button>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:0.5rem;margin-bottom:1rem" id="logFilters">
+        <button class="btn btn-ghost" onclick="setLogFilter('ALL',this)" style="font-size:0.58rem;padding:0.35rem 0.75rem">ALL</button>
+        <button class="btn btn-ghost" onclick="setLogFilter('OK',this)" style="font-size:0.58rem;padding:0.35rem 0.75rem;color:var(--g)">OK</button>
+        <button class="btn btn-ghost" onclick="setLogFilter('WARN',this)" style="font-size:0.58rem;padding:0.35rem 0.75rem;color:var(--y)">WARN</button>
+        <button class="btn btn-ghost" onclick="setLogFilter('ERR',this)" style="font-size:0.58rem;padding:0.35rem 0.75rem;color:var(--r)">ERR</button>
+        <button class="btn btn-ghost" onclick="setLogFilter('INFO',this)" style="font-size:0.58rem;padding:0.35rem 0.75rem;color:var(--c)">INFO</button>
+      </div>
+
+      <div class="terminal" id="mainLog" style="height:calc(100vh - 300px)"></div>
+    </div>
+
+    <!-- ═══ SETTINGS ═══ -->
+    <div class="page" id="page-settings">
+      <div class="page-header">
+        <div>
+          <div class="page-title">SYSTEM <span>SETTINGS</span></div>
+          <div class="page-subtitle">&gt; NEXUS-9 CONFIGURATION INTERFACE // CAUTION: NEURAL MODIFICATIONS ACTIVE</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost" onclick="resetSettings()">RESET DEFAULTS</button>
+          <button class="btn btn-cyan" onclick="saveSettings()">SAVE CONFIG</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="panel">
+            <div class="panel-head"><span class="panel-title">⬡ PERFORMANCE</span></div>
+            <div class="panel-body">
+              <div class="slider-row">
+                <span class="slider-label">Neural Clock Speed</span>
+                <input type="range" class="slider" min="800" max="3200" value="2600" oninput="updateSlider(this,'mhz')" id="slClock"/>
+                <span class="slider-val" id="slClockV">2600MHz</span>
+              </div>
+              <div class="slider-row">
+                <span class="slider-label">Memory Bandwidth</span>
+                <input type="range" class="slider" min="10" max="100" value="75" oninput="updateSlider(this,'%')" id="slMem"/>
+                <span class="slider-val" id="slMemV">75%</span>
+              </div>
+              <div class="slider-row">
+                <span class="slider-label">Reflex Amplification</span>
+                <input type="range" class="slider" min="0" max="100" value="84" oninput="updateSlider(this,'%')" id="slReflex"/>
+                <span class="slider-val" id="slReflexV">84%</span>
+              </div>
+              <div class="slider-row">
+                <span class="slider-label">Thermal Limit (°C)</span>
+                <input type="range" class="slider" min="35" max="50" value="42" oninput="updateSlider(this,'°C')" id="slTemp"/>
+                <span class="slider-val" id="slTempV">42°C</span>
+              </div>
+              <div class="slider-row">
+                <span class="slider-label">Power Harvest Rate</span>
+                <input type="range" class="slider" min="20" max="100" value="68" oninput="updateSlider(this,'%')" id="slPwr"/>
+                <span class="slider-val" id="slPwrV">68%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><span class="panel-title">◎ VISUAL INTERFACE</span></div>
+            <div class="panel-body">
+              <div class="slider-row">
+                <span class="slider-label">Overlay Opacity</span>
+                <input type="range" class="slider" min="0" max="100" value="80" oninput="updateSlider(this,'%')" id="slHUD"/>
+                <span class="slider-val" id="slHUDV">80%</span>
+              </div>
+              <div class="slider-row">
+                <span class="slider-label">Scan Frequency</span>
+                <input type="range" class="slider" min="30" max="240" value="120" oninput="updateSlider(this,'Hz')" id="slScan"/>
+                <span class="slider-val" id="slScanV">120Hz</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel">
+            <div class="panel-head"><span class="panel-title">⟁ MODULE TOGGLES</span></div>
+            <div class="panel-body" id="togglePanel"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><span class="panel-title">◈ SECURITY</span></div>
+            <div class="panel-body">
+              <div class="alert info" style="margin-bottom:0.75rem">
+                <div class="alert-icon">🔒</div>
+                <div class="alert-text"><h4>Neural Firewall</h4><p>128-bit quantum encryption active. Last breach attempt: 4h 12m ago — blocked.</p></div>
+              </div>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+                <button class="btn btn-ghost" style="font-size:0.6rem" onclick="addLog('INFO','Security scan initiated by user')">RUN SCAN</button>
+                <button class="btn btn-ghost" style="font-size:0.6rem" onclick="addLog('OK','Encryption keys rotated successfully')">ROTATE KEYS</button>
+                <button class="btn btn-red" style="font-size:0.6rem" onclick="addLog('WARN','Lockdown mode activated — manual override required')">LOCKDOWN</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ TERMINAL ═══ -->
+    <div class="page" id="page-terminal">
+      <div class="page-header">
+        <div>
+          <div class="page-title">NEURAL <span>TERMINAL</span></div>
+          <div class="page-subtitle">&gt; NEXUS-9 SHELL v3.2.1 // TYPE "help" FOR COMMANDS</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost" onclick="clearTerm()">CLEAR</button>
+        </div>
+      </div>
+
+      <div class="terminal" id="termOutput" style="height:calc(100vh - 290px);margin-bottom:0.75rem"></div>
+      <div class="cmd-area">
+        <span class="cmd-prompt">NX9-007742 ~$</span>
+        <input class="cmd-input" type="text" id="termInput" placeholder="enter command..." autocomplete="off" spellcheck="false"/>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /app -->
+
+<script>
+/* ═══════════════════════════════════════════════
+   NEXUS-9 SYSTEM CORE
+═══════════════════════════════════════════════ */
+
+/* ── STATE ── */
+const STATE = {
+  cpu: 65, mem: 75, pwr: 82, temp: 38.2,
+  hr: 72, o2: 98, uptime: 0,
+  logFilter: 'ALL',
+  vitalRunning: true,
+  logs: [],
+  cpu_history: Array(60).fill(0).map(()=>Math.floor(40+Math.random()*40)),
+  net_down: 0, net_up: 0, net_lat: 12
+};
+
+/* ── BOOT SEQUENCE ── */
+(function boot() {
+  const bar = document.getElementById('bootBar');
+  const msg = document.getElementById('bootMsg');
+  const msgs = [
+    'Loading neural kernel...',
+    'Calibrating biosynthetic mesh...',
+    'Mounting holographic memory...',
+    'Syncing hemisphere nodes...',
+    'Establishing uplink...',
+    'Loading augmentation drivers...',
+    'Bypassing biological limits...',
+    'NEXUS-9 ONLINE.'
+  ];
+  let p = 0;
+  const iv = setInterval(()=>{
+    p += Math.random()*15 + 6;
+    if(p>=100){ p=100; clearInterval(iv); }
+    bar.style.width = Math.min(p,100)+'%';
+    msg.textContent = msgs[Math.min(Math.floor(p/13), msgs.length-1)];
+    if(p===100){
+      setTimeout(()=>{
+        const b = document.getElementById('boot');
+        b.style.opacity='0'; b.style.transition='opacity 0.6s';
+        setTimeout(()=>{ b.style.display='none'; initSystem(); },600);
+      },500);
+    }
+  },100);
+})();
+
+/* ── INIT ── */
+function initSystem(){
+  initClock();
+  initCharts();
+  initAugGrid();
+  initMemMap();
+  initConnTable();
+  initToggles();
+  initTerminal();
+  renderNetCanvas();
+  startLiveTick();
+  startLogStream();
+  populateInitLogs();
+}
+
+/* ── CLOCK ── */
+function initClock(){
+  function tick(){
+    const n=new Date();
+    const pad=v=>String(v).padStart(2,'0');
+    document.getElementById('clock').textContent =
+      pad(n.getHours())+':'+pad(n.getMinutes())+':'+pad(n.getSeconds());
+    STATE.uptime++;
+    const h=Math.floor(STATE.uptime/3600);
+    const m=Math.floor((STATE.uptime%3600)/60);
+    const s=STATE.uptime%60;
+    const up=document.getElementById('uptime');
+    if(up) up.textContent=pad(h)+':'+pad(m)+':'+pad(s);
+  }
+  tick(); setInterval(tick,1000);
+}
+
+/* ── LIVE TICK ── */
+function startLiveTick(){
+  setInterval(()=>{
+    STATE.cpu = clamp(STATE.cpu + (Math.random()-0.48)*6, 10, 95);
+    STATE.mem = clamp(STATE.mem + (Math.random()-0.5)*2, 50, 90);
+    STATE.pwr = clamp(STATE.pwr + (Math.random()-0.45)*1.5, 40, 100);
+    STATE.temp = +(clamp(STATE.temp + (Math.random()-0.5)*0.3, 35, 42)).toFixed(1);
+    STATE.hr = Math.round(clamp(STATE.hr + (Math.random()-0.5)*3, 60, 90));
+    STATE.o2 = Math.round(clamp(STATE.o2 + (Math.random()-0.5)*0.5, 96, 100));
+    STATE.net_down = +(Math.random()*450+50).toFixed(1);
+    STATE.net_up   = +(Math.random()*120+20).toFixed(1);
+    STATE.net_lat  = Math.round(Math.random()*18+5);
+    STATE.cpu_history.push(Math.round(STATE.cpu));
+    STATE.cpu_history.shift();
+    updateTopBar();
+    updateDashCards();
+    updateVitals();
+    updateNetStats();
+    updateCharts();
+  },800);
+}
+
+function clamp(v,mn,mx){return Math.max(mn,Math.min(mx,v))}
+
+function updateTopBar(){
+  setText('tvCPU', Math.round(STATE.cpu)+'%');
+  setText('tvMEM', Math.round(STATE.mem)+'%');
+  setText('tvTEMP', STATE.temp+'°C');
+  setText('tvPWR', Math.round(STATE.pwr)+'%');
+  const tempEl = document.getElementById('tvTEMP');
+  if(tempEl){ tempEl.className='vital-val'+(STATE.temp>40?' crit':STATE.temp>38?' warn':''); }
+}
+function updateDashCards(){
+  setText('sCPU', Math.round(STATE.cpu));
+  setText('sMEM', Math.round(STATE.mem));
+  setText('sPWR', Math.round(STATE.pwr));
+  const pc = document.getElementById('sPWRc');
+  if(pc) pc.className='stat-change '+(STATE.pwr>70?'up':'warn');
+}
+function updateVitals(){
+  setText('vHR', STATE.hr);
+  setText('vO2', STATE.o2);
+  setText('vTEMP', STATE.temp);
+  const nano=Math.round(60+Math.random()*30);
+  const nm=document.getElementById('nanoMeter');
+  const nv=document.getElementById('nanoVal');
+  if(nm){ nm.style.width=nano+'%'; }
+  if(nv){ nv.textContent=nano+'%'; }
+  // EKG left hemi
+  const lh=document.getElementById('lHemi');
+  const rh=document.getElementById('rHemi');
+  if(lh) lh.textContent=Math.round(60+Math.random()*30);
+  if(rh) rh.textContent=Math.round(40+Math.random()*35);
+}
+function updateNetStats(){
+  setText('netDown', STATE.net_down);
+  setText('netUp', STATE.net_up);
+  setText('netLat', STATE.net_lat);
+}
+function setText(id,val){const el=document.getElementById(id);if(el)el.textContent=val;}
+
+/* ══════════════════
+   CHARTS (Canvas)
+══════════════════ */
+let charts={};
+
+function initCharts(){
+  charts.cpu = new MiniChart('cpuChart',{color:'#00f5ff',fill:true,height:140});
+  charts.mem = new MiniChart('memChart',{color:'#00ff88',fill:true,height:140,type:'bar'});
+  charts.neuro = new MiniChart('neuroChart',{color:'#ffcc00',color2:'#00f5ff',fill:true,height:140,dual:true});
+  charts.aug = new MiniChart('augChart',{color:'#ff003c',color2:'#00f5ff',fill:false,height:140,dual:true});
+  charts.ecg = new MiniChart('ecgChart',{color:'#00ff88',fill:false,height:140,ecg:true});
+  // build core grid
+  const cg=document.getElementById('coreGrid');
+  if(cg){
+    cg.innerHTML='';
+    for(let i=0;i<16;i++){
+      const v=Math.round(30+Math.random()*60);
+      const col=v>80?'var(--r)':v>60?'var(--y)':'var(--c)';
+      cg.innerHTML+=`<div style="background:${col};opacity:0.7;height:24px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:0.55rem;color:var(--bg)">C${i+1}</div>`;
+    }
+  }
+}
+
+function updateCharts(){
+  if(charts.cpu) charts.cpu.push(STATE.cpu);
+  const memSegs=[
+    STATE.mem*0.62, STATE.mem*0.18, STATE.mem*0.09, STATE.mem*0.05, STATE.mem*0.06
+  ];
+  if(charts.neuro){
+    charts.neuro.pushDual(
+      50+Math.random()*35,
+      35+Math.random()*40
+    );
+  }
+  if(charts.ecg) charts.ecg.tickECG();
+}
+
+/* ── MINI CHART ENGINE ── */
+function MiniChart(canvasId, opts){
+  this.canvas = document.getElementById(canvasId);
+  if(!this.canvas) return;
+  this.ctx = this.canvas.getContext('2d');
+  this.opts = opts;
+  this.data = Array(60).fill(50);
+  this.data2 = Array(60).fill(30);
+  this.ecgPhase = 0;
+  const wrapper = this.canvas.parentElement;
+  this.canvas.width = wrapper.offsetWidth || 400;
+  this.canvas.height = opts.height || 140;
+  this.draw();
+}
+MiniChart.prototype.push = function(val){
+  this.data.push(val); this.data.shift(); this.draw();
+};
+MiniChart.prototype.pushDual = function(v1,v2){
+  this.data.push(v1); this.data.shift();
+  this.data2.push(v2); this.data2.shift();
+  this.draw();
+};
+MiniChart.prototype.tickECG = function(){
+  this.ecgPhase++;
+  const p = this.ecgPhase % 60;
+  let val = 50;
+  if(p===10) val=52;
+  if(p===11) val=55;
+  if(p===12) val=90;
+  if(p===13) val=20;
+  if(p===14) val=75;
+  if(p===15) val=52;
+  if(p>=16&&p<=20) val=45+Math.random()*8;
+  this.data.push(val); this.data.shift();
+  this.draw();
+};
+MiniChart.prototype.draw = function(){
+  const c=this.ctx, w=this.canvas.width, h=this.canvas.height;
+  const d=this.data, o=this.opts;
+  c.clearRect(0,0,w,h);
+  // grid
+  c.strokeStyle='rgba(0,245,255,0.06)';
+  c.lineWidth=1;
+  for(let i=0;i<5;i++){
+    const y=h/4*i;
+    c.beginPath(); c.moveTo(0,y); c.lineTo(w,y); c.stroke();
+  }
+  // line
+  function drawLine(ctx, data, color, fill, width, height){
+    if(!data||data.length<2) return;
+    ctx.beginPath();
+    data.forEach((v,i)=>{
+      const x=i/(data.length-1)*width;
+      const y=height-(v/100)*height;
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    });
+    if(fill){
+      ctx.lineTo(width,height); ctx.lineTo(0,height); ctx.closePath();
+      const gr=ctx.createLinearGradient(0,0,0,height);
+      gr.addColorStop(0,color+'44');
+      gr.addColorStop(1,color+'00');
+      ctx.fillStyle=gr;
+      ctx.fill();
+    }
+    ctx.beginPath();
+    data.forEach((v,i)=>{
+      const x=i/(data.length-1)*width;
+      const y=height-(v/100)*height;
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    });
+    ctx.strokeStyle=color;
+    ctx.lineWidth=1.5;
+    ctx.lineJoin='round';
+    ctx.stroke();
+  }
+  drawLine(c,d,o.color,o.fill,w,h);
+  if(o.dual) drawLine(c,this.data2,o.color2||'#ff003c',false,w,h);
+};
+
+/* ── AUGMENTATION GRID ── */
+const MODS=[
+  {name:'NEURAL MESH',code:'NX-AUG-01',icon:'⬡',load:91,status:'online'},
+  {name:'REFLEX BOOST L',code:'NX-AUG-02',icon:'⟁',load:84,status:'online'},
+  {name:'REFLEX BOOST R',code:'NX-AUG-07',icon:'⟁',load:0,status:'offline'},
+  {name:'MEMORY EXP',code:'NX-AUG-03',icon:'⬙',load:76,status:'online'},
+  {name:'VISUAL OVERLAY',code:'NX-AUG-04',icon:'◎',load:55,status:'online'},
+  {name:'THERMAL REG',code:'NX-AUG-05',icon:'◈',load:32,status:'online'},
+  {name:'BIO-COMM',code:'NX-AUG-06',icon:'◎',load:45,status:'online'},
+  {name:'POWER CELL',code:'NX-AUG-08',icon:'◎',load:82,status:'online'},
+  {name:'NANO-REPAIR',code:'NX-AUG-09',icon:'⟁',load:68,status:'online'},
+  {name:'ENDOCRINE',code:'NX-AUG-10',icon:'◈',load:40,status:'online'},
+  {name:'ARMOR SKIN',code:'NX-AUG-11',icon:'⬡',load:100,status:'online'},
+  {name:'ENCRYPTION',code:'NX-AUG-12',icon:'◎',load:95,status:'online'},
+];
+function initAugGrid(){
+  const grid=document.getElementById('augGrid');
+  if(!grid) return;
+  grid.innerHTML='';
+  MODS.forEach(m=>{
+    const col=m.status==='offline'?'var(--r)':m.load>80?'var(--g)':'var(--c)';
+    const statusCol=m.status==='offline'?'background:var(--r)':'background:var(--g)';
+    grid.innerHTML+=`
+      <div class="module-card ${m.status==='online'?'active-mod':'offline'}" onclick="selectMod('${m.code}')">
+        <div class="mod-header">
+          <span class="mod-icon">${m.icon}</span>
+          <span class="mod-status-dot" style="${statusCol}"></span>
+        </div>
+        <div class="mod-name">${m.name}</div>
+        <div class="mod-code">&gt; ${m.code}_</div>
+        <div class="mod-meter"><div class="mod-meter-fill" style="width:${m.load}%;background:${col}"></div></div>
+        <div class="mod-stats"><span>${m.load}% load</span><span class="pill ${m.status==='online'?'pill-green':'pill-red'}">${m.status.toUpperCase()}</span></div>
+      </div>`;
+  });
+}
+function selectMod(code){
+  addLog('INFO', `Module ${code} selected for inspection`);
+}
+
+/* ── MEMORY MAP ── */
+function initMemMap(){
+  const mm=document.getElementById('memMap');
+  if(!mm) return;
+  mm.innerHTML='';
+  for(let i=0;i<120;i++){
+    const r=Math.random();
+    let bg;
+    if(r<0.55) bg='rgba(0,245,255,0.5)';
+    else if(r<0.65) bg='rgba(255,0,60,0.5)';
+    else bg='rgba(255,255,255,0.05)';
+    mm.innerHTML+=`<div style="aspect-ratio:1;background:${bg};border:1px solid rgba(0,0,0,0.3);cursor:pointer" title="Block ${i}"></div>`;
+  }
+}
+
+/* ── CONNECTION TABLE ── */
+const CONNS=[
+  {id:'NODE-001',type:'Neural Uplink',ip:'10.0.0.1',lat:'2ms',enc:'AES-256',status:'STABLE'},
+  {id:'NODE-002',type:'Cortex Sync',ip:'10.0.0.2',lat:'1ms',enc:'AES-256',status:'STABLE'},
+  {id:'EXT-014',type:'External API',ip:'203.0.113.4',lat:'18ms',enc:'TLS 1.3',status:'ACTIVE'},
+  {id:'EXT-015',type:'Cloud Backup',ip:'198.51.100.7',lat:'45ms',enc:'AES-128',status:'ACTIVE'},
+  {id:'THREAT-01',type:'Unknown',ip:'192.168.99.1',lat:'--',enc:'NONE',status:'BLOCKED'},
+  {id:'THREAT-02',type:'Scanner',ip:'172.16.0.55',lat:'--',enc:'NONE',status:'BLOCKED'},
+  {id:'NODE-003',type:'Memory Bus',ip:'10.0.0.3',lat:'0.5ms',enc:'INTERNAL',status:'STABLE'},
+  {id:'NODE-004',type:'Reflex Array',ip:'10.0.0.4',lat:'0.8ms',enc:'INTERNAL',status:'STABLE'},
+];
+function initConnTable(){
+  const tb=document.getElementById('connTable');
+  if(!tb) return;
+  tb.innerHTML=CONNS.map(c=>{
+    const sc=c.status==='STABLE'?'pill-green':c.status==='ACTIVE'?'pill-cyan':c.status==='BLOCKED'?'pill-red':'pill-gray';
+    return `<tr>
+      <td class="mono">${c.id}</td>
+      <td>${c.type}</td>
+      <td class="mono">${c.ip}</td>
+      <td class="mono">${c.lat}</td>
+      <td class="mono" style="color:rgba(184,212,232,0.5)">${c.enc}</td>
+      <td><span class="pill ${sc}">${c.status}</span></td>
+    </tr>`;
+  }).join('');
+}
+function purgeThreats(){
+  addLog('OK','Threat NODE THREAT-01 purged from firewall');
+  addLog('OK','Threat NODE THREAT-02 purged from firewall');
+  addLog('INFO','Neural firewall rules updated — 2 IPs blacklisted');
+  const tb=document.getElementById('connTable');
+  if(tb){
+    const rows=[...tb.querySelectorAll('tr')].filter(r=>r.textContent.includes('BLOCKED'));
+    rows.forEach(r=>r.style.opacity='0.3');
+  }
+}
+
+/* ── TOGGLES ── */
+const TOGGLES=[
+  {name:'Neural Firewall',desc:'NX-SEC-01 // ACTIVE',on:true},
+  {name:'Reflex Boost',desc:'NX-AUG-02 // ACTIVE',on:true},
+  {name:'Thermal Regulation',desc:'NX-AUG-05 // ACTIVE',on:true},
+  {name:'Visual Overlay HUD',desc:'NX-AUG-04 // ACTIVE',on:true},
+  {name:'Nano-Repair Bots',desc:'NX-AUG-09 // ACTIVE',on:true},
+  {name:'Cloud Sync',desc:'NX-NET-03 // STANDBY',on:false},
+  {name:'Predictive Mode',desc:'NX-AI-01 // EXPERIMENTAL',on:false},
+  {name:'Stealth Protocol',desc:'NX-SEC-04 // STANDBY',on:false},
+];
+function initToggles(){
+  const panel=document.getElementById('togglePanel');
+  if(!panel) return;
+  panel.innerHTML=TOGGLES.map((t,i)=>`
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <div class="toggle-name">${t.name}</div>
+        <div class="toggle-desc">${t.desc}</div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" ${t.on?'checked':''} onchange="toggleModule(${i},this)"/>
+        <div class="toggle-track"></div>
+        <div class="toggle-thumb"></div>
+      </label>
+    </div>`).join('');
+}
+function toggleModule(i,el){
+  const t=TOGGLES[i];
+  t.on=el.checked;
+  addLog(t.on?'OK':'WARN', `Module "${t.name}" ${t.on?'ENABLED':'DISABLED'} by user`);
+}
+
+/* ── SLIDER ── */
+function updateSlider(el,unit){
+  const id=el.id+'V';
+  const v=document.getElementById(id);
+  if(v) v.textContent=el.value+unit;
+  addLog('INFO',`Config: ${el.id.replace('sl','')} set to ${el.value}${unit}`);
+}
+
+/* ── NETWORK CANVAS ── */
+function renderNetCanvas(){
+  const cv=document.getElementById('networkCanvas');
+  if(!cv) return;
+  const ctx=cv.getContext('2d');
+  cv.width=cv.parentElement.offsetWidth||800;
+  cv.height=220;
+  const nodes=[];
+  const W=cv.width, H=cv.height;
+  const colors=['#00f5ff','#00ff88','#ffcc00','#ff003c'];
+  // center node
+  nodes.push({x:W/2,y:H/2,r:10,color:'#00f5ff',label:'NX9-CORE',type:'core'});
+  for(let i=0;i<12;i++){
+    const angle=Math.PI*2/12*i + Math.random()*0.3;
+    const dist=60+Math.random()*90;
+    nodes.push({
+      x:W/2+Math.cos(angle)*dist, y:H/2+Math.sin(angle)*dist,
+      r:4+Math.random()*4,
+      color:colors[Math.floor(Math.random()*colors.length)],
+      label:'N'+String(i+1).padStart(2,'0'),type:'child'
+    });
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#000';
+    ctx.fillRect(0,0,W,H);
+    // edges
+    nodes.slice(1).forEach(n=>{
+      ctx.beginPath();
+      ctx.moveTo(nodes[0].x,nodes[0].y);
+      ctx.lineTo(n.x,n.y);
+      ctx.strokeStyle=n.color+'44';
+      ctx.lineWidth=1;
+      ctx.setLineDash([4,4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+    // nodes
+    nodes.forEach(n=>{
+      ctx.beginPath();
+      ctx.arc(n.x,n.y,n.r,0,Math.PI*2);
+      ctx.fillStyle=n.color+'55';
+      ctx.fill();
+      ctx.strokeStyle=n.color;
+      ctx.lineWidth=1.5;
+      ctx.stroke();
+      ctx.fillStyle=n.color;
+      ctx.font=`${Math.floor(n.r*1.1)}px 'Share Tech Mono'`;
+      ctx.textAlign='center';
+      ctx.fillText(n.label,n.x,n.y+n.r+12);
+    });
+    // animate
+    nodes.slice(1).forEach(n=>{
+      n.x+=( Math.random()-0.5)*0.4;
+      n.y+=( Math.random()-0.5)*0.4;
+      n.x=clamp(n.x,20,W-20);
+      n.y=clamp(n.y,20,H-20);
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+/* ── LOGS ── */
+const LOG_MSGS=[
+  ['OK','Neural mesh heartbeat nominal — 847K nodes active'],
+  ['INFO','Memory defrag cycle completed — fragmentation 12%'],
+  ['OK','Bio-sync signal confirmed — all implants responsive'],
+  ['INFO','Power cell kinetic harvest: 68W collected this cycle'],
+  ['WARN','Cortex temperature: 38.2°C — threshold is 40.0°C'],
+  ['OK','Reflex latency test: 0.8ms — within spec'],
+  ['INFO','Network packet received from uplink node NODE-001'],
+  ['INFO','Firmware v3.2.1 loaded — all modules updated'],
+  ['ERR','Module NX-AUG-07 heartbeat lost — attempting restart'],
+  ['WARN','External scan detected from 172.16.0.55 — blocked'],
+  ['OK','Encryption keys valid — 128-bit quantum cipher active'],
+  ['INFO','Visual overlay calibration successful — 120Hz mode'],
+  ['OK','Nano-repair bots active — cellular regeneration 65%'],
+  ['INFO','Hemisphere sync pulse — left 72%, right 58%'],
+];
+function startLogStream(){
+  setInterval(()=>{
+    const m=LOG_MSGS[Math.floor(Math.random()*LOG_MSGS.length)];
+    addLog(m[0],m[1]);
+  },2800);
+}
+function populateInitLogs(){
+  const init=[
+    ['OK','System boot complete — NEXUS-9 OS v3.2.1'],
+    ['OK','All 12 augmentation modules loaded'],
+    ['INFO','Unit ID: NX9-007742 authenticated'],
+    ['OK','Neural uplink established — encryption active'],
+  ];
+  init.forEach(m=>addLog(m[0],m[1]));
+}
+function addLog(tag,msg){
+  const now=new Date();
+  const ts=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+  STATE.logs.push({tag,msg,ts});
+  renderLogs();
+}
+function renderLogs(){
+  const container=document.getElementById('mainLog');
+  if(!container) return;
+  const filtered=STATE.logFilter==='ALL'?STATE.logs:STATE.logs.filter(l=>l.tag===STATE.logFilter);
+  const last60=filtered.slice(-80);
+  container.innerHTML=last60.map(l=>
+    `<div class="log-line"><span class="log-time">${l.ts}</span><span class="log-tag tag-${l.tag.toLowerCase()}">${l.tag}</span><span class="log-msg">${l.msg}</span></div>`
+  ).join('');
+  container.scrollTop=container.scrollHeight;
+}
+function clearLogs(){ STATE.logs=[]; renderLogs(); }
+function setLogFilter(f,btn){
+  STATE.logFilter=f;
+  document.querySelectorAll('#logFilters .btn').forEach(b=>b.style.borderColor='rgba(0,245,255,0.3)');
+  if(btn) btn.style.borderColor='var(--c)';
+  renderLogs();
+}
+function exportLogs(){
+  addLog('INFO','Log export initiated — '+STATE.logs.length+' entries');
+  alert('Log export: '+STATE.logs.length+' entries\n(In production this would download a .log file)');
+}
+
+/* ── TERMINAL ── */
+const TERM_HELP=`NEXUS-9 TERMINAL v3.2.1 -- Available commands:
+  status       Show system status
+  cpu          Neural processing load
+  memory       Memory allocation stats
+  temp         Cortex temperature
+  modules      List augmentation modules
+  network      Network interface summary
+  uptime       System uptime
+  logs         Last 10 system log entries
+  overclock    Enter overclock mode
+  defrag       Defragment memory bank
+  clear        Clear terminal
+  help         Show this help message`;
+
+function initTerminal(){
+  const out=document.getElementById('termOutput');
+  const inp=document.getElementById('termInput');
+  if(!out||!inp) return;
+  termPrint(out,'NEXUS-9 SHELL v3.2.1 // UNIT NX9-007742','var(--c)');
+  termPrint(out,'Type "help" for available commands.','rgba(184,212,232,0.5)');
+  termPrint(out,'','');
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){
+      const cmd=inp.value.trim().toLowerCase();
+      termPrint(out,'NX9-007742 ~$ '+inp.value,'rgba(184,212,232,0.7)');
+      inp.value='';
+      runCmd(out,cmd);
+    }
+  });
+}
+function termPrint(out,text,color){
+  const line=document.createElement('div');
+  line.style.cssText=`font-family:var(--font-mono);font-size:0.7rem;color:${color||'rgba(184,212,232,0.7)'};line-height:1.8;white-space:pre`;
+  line.textContent=text;
+  out.appendChild(line);
+  out.scrollTop=out.scrollHeight;
+}
+function runCmd(out,cmd){
+  const c=cmd.split(' ')[0];
+  switch(c){
+    case 'help': termPrint(out,TERM_HELP,'rgba(184,212,232,0.6)'); break;
+    case 'status':
+      termPrint(out,`SYSTEM STATUS\n  Neural Load : ${Math.round(STATE.cpu)}%\n  Memory      : ${Math.round(STATE.mem)}%\n  Power Cell  : ${Math.round(STATE.pwr)}%\n  Cortex Temp : ${STATE.temp}°C\n  Heart Rate  : ${STATE.hr} bpm\n  Uptime      : ${document.getElementById('uptime')?.textContent||'--'}`,'var(--g)');
+      break;
+    case 'cpu': termPrint(out,`Neural processing: ${Math.round(STATE.cpu)}%\nCortex frequency: 2.6GHz\nActive cores: 16`,'var(--c)'); break;
+    case 'memory': termPrint(out,`Memory allocated: ${Math.round(STATE.mem)}%\nUsed: 483 GB / 640 GB\nRead speed: 48 GB/s\nFragmentation: 12%`,'var(--c)'); break;
+    case 'temp': termPrint(out,`Cortex temp: ${STATE.temp}°C\nWarning threshold: 40.0°C\nThermal throttle: 32%`,'var(--y)'); break;
+    case 'modules': termPrint(out,MODS.map(m=>`  ${m.code} [${m.status.toUpperCase()}] ${m.name} — ${m.load}% load`).join('\n'),'var(--c)'); break;
+    case 'network': termPrint(out,`Download: ${STATE.net_down} MB/s\nUpload  : ${STATE.net_up} MB/s\nLatency : ${STATE.net_lat}ms\nThreats : 2 BLOCKED`,'var(--c)'); break;
+    case 'uptime': termPrint(out,'Uptime: '+(document.getElementById('uptime')?.textContent||'--'),'var(--c)'); break;
+    case 'logs': termPrint(out,STATE.logs.slice(-10).map(l=>`[${l.ts}] ${l.tag} ${l.msg}`).join('\n'),'rgba(184,212,232,0.6)'); break;
+    case 'overclock': overclock(out); break;
+    case 'defrag': defragMemory(out); break;
+    case 'clear': document.getElementById('termOutput').innerHTML=''; break;
+    case '': break;
+    default: termPrint(out,`Command not found: ${cmd}\nType "help" for available commands.`,'var(--r)');
+  }
+}
+function clearTerm(){ document.getElementById('termOutput').innerHTML=''; }
+
+/* ── ACTIONS ── */
+function overclock(out){
+  addLog('WARN','Overclock mode initiated by user — cortex at 3.2GHz');
+  if(out) termPrint(out,'Overclock engaged: cortex at 3.2GHz\nThermal watch active — monitor temp closely.','var(--r)');
+  else alert('Overclock mode engaged!\nCortex clock: 2.6GHz → 3.2GHz\nMonitor temperature closely.');
+}
+function defragMemory(out){
+  addLog('OK','Memory defrag started — estimated 45 seconds');
+  if(out) termPrint(out,'Defragmenting holographic memory...\nBlocks reclaimed: 47\nFragmentation: 12% → 4%\nDone.','var(--g)');
+  else {
+    const mf=document.getElementById('memFrag');
+    if(mf){ let v=12; const iv=setInterval(()=>{ v=Math.max(4,v-1); mf.textContent=v; if(v<=4)clearInterval(iv); },100); }
+    addLog('OK','Memory defrag complete — fragmentation reduced to 4%');
+  }
+}
+function runDiagnostic(){
+  addLog('INFO','Full system diagnostic initiated');
+  setTimeout(()=>addLog('OK','Neural mesh: 847,000 nodes nominal'),400);
+  setTimeout(()=>addLog('OK','Memory banks: integrity 99.8%'),900);
+  setTimeout(()=>addLog('WARN','Module NX-AUG-07: offline — restart required'),1400);
+  setTimeout(()=>addLog('OK','Power cell: kinetic harvest nominal'),1900);
+  setTimeout(()=>addLog('OK','Diagnostic complete — 1 warning, 0 critical'),2400);
+}
+function resetSettings(){ addLog('INFO','Settings reset to factory defaults'); alert('Settings reset to factory defaults.'); }
+function saveSettings(){ addLog('OK','Configuration saved — changes will apply on next cycle'); alert('Configuration saved!'); }
+function toggleVitalSim(){
+  STATE.vitalRunning=!STATE.vitalRunning;
+  addLog(STATE.vitalRunning?'OK':'WARN','Vital monitor '+(STATE.vitalRunning?'resumed':'paused'));
+}
+
+/* ── NAVIGATION ── */
+function navigate(page,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const p=document.getElementById('page-'+page);
+  if(p) p.classList.add('active');
+  if(el) el.classList.add('active');
+  // Lazy init for net canvas when navigated there
+  if(page==='network') renderNetCanvas();
+}
+</script>
+</body>
+</html>
